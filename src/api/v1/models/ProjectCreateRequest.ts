@@ -1,4 +1,4 @@
-export interface EventCreateRequest {
+export interface ProjectCreateRequest {
     name: string;
     date: Date; 
     capacity: number;

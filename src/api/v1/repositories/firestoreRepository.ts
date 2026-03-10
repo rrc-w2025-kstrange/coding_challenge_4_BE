@@ -1,52 +1,47 @@
 import { db } from "../../../config/firebaseConfig";
 import { DocumentReference, QuerySnapshot } from "firebase-admin/firestore";
-import { Event } from "../models/eventModel";
+import { Project } from "../models/interfaces";
 import { EventDTO } from "../models/eventDTO";
-import { EventCreateRequest } from "../models/eventCreateRequestModel";
+import { ProjectCreateRequest } from "../models/ProjectCreateRequest";
 
 /**
- * Adds a new event to Firestore using a transaction to generate a custom ID.
+ * Adds a new project to Firestore using a transaction to generate a custom ID.
  * The ID is based on a counter in the 'metadata' collection
- * * @param event - The event details provided by the service.
- * @returns A Promise that resolves to the fully created Event object.
+ * * @param project - The project details provided by the service.
+ * @returns A Promise that resolves to the fully created Project object.
  */
-export const addEvent = async (event: EventCreateRequest): Promise<Event> => {
-    const counterRef = db.collection("metadata").doc("eventCounter");
-    const eventsCollection = db.collection("Events");
+export const addProject = async (project: ProjectCreateRequest): Promise<Project> => {
+    const counterRef = db.collection("metadata").doc("projectCounter");
+    const projectsCollection = db.collection("projects");
     
     return await db.runTransaction(async (transaction) => {
         const counterDoc = await transaction.get(counterRef);
         const currentCount = counterDoc.exists ? counterDoc.data()?.count : 0;
         const nextCount = currentCount + 1;
         const customId = `evt_${nextCount.toString().padStart(6, '0')}`;
-        const docRef = eventsCollection.doc(customId);
+        const docRef = projectsCollection.doc(customId);
 
-        const eventEntity: Event = {
+        const projectEntity: Project = {
             id: customId,
-            name: event.name,
-            date: event.date,
-            capacity: event.capacity,
-            registrationCount: event.registrationCount || 0,
-            status: event.status || "active",
-            category: event.category || "general",
+            name: project.name,
+            status: project.status || "active",
             createdAt: new Date(),
-            updatedAt: new Date(),
         };
 
-        transaction.set(docRef, eventEntity);
+        transaction.set(docRef, projectEntity);
         transaction.set(counterRef, { count: nextCount });
 
-        return eventEntity;
+        return projectEntity;
     });
 };
 
 /**
- * Retrieves a single event document by its Firestore document ID.
+ * Retrieves a single project document by its Firestore document ID.
  * * @param id - The custom ID string 
- * @returns The Event data if found, otherwise undefined.
+ * @returns The Project data if found, otherwise undefined.
  */
-export const getEventById = async (id: string): Promise<Event | undefined> => {
-    const docRef: DocumentReference = db.collection("Events").doc(id);
+export const getProjectById = async (id: string): Promise<Project | undefined> => {
+    const docRef: DocumentReference = db.collection("projects").doc(id);
 
     // Use the `get()` method to retrieve the document
     const doc = await docRef.get();
@@ -66,21 +61,21 @@ export const getEventById = async (id: string): Promise<Event | undefined> => {
           category: data!.category,
           createdAt: data!.createdAt.toDate().toISOString(),
           updatedAt: data!.updatedAt.toDate().toISOString(),
-        } as Event;
+        } as Project;
       } else {
         console.log("No such document!");
     }
 };
 
 /**
- * Fetches all events from the 'Events' collection, ordered by creation date.
+ * Fetches all projects from the 'Projects' collection, ordered by creation date.
  * Includes a safety helper to handle different date formats in the database.
- * * @returns An array of Event Data Transfer Objects (DTOs).
+ * * @returns An array of Project Data Transfer Objects (DTOs).
  */
-export const getAllEvents = async (): Promise<Array<EventDTO> | undefined> => {
+export const getAllProjects = async (): Promise<Array<EventDTO> | undefined> => {
     try {
-        const snapshot: QuerySnapshot = await db.collection("Events").orderBy("createdAt", "asc").get();
-        const events: EventDTO[] = [];
+        const snapshot: QuerySnapshot = await db.collection("projects").orderBy("createdAt", "asc").get();
+        const projects: EventDTO[] = [];
 
         snapshot.forEach((doc) => {
             const data = doc.data();
@@ -92,7 +87,7 @@ export const getAllEvents = async (): Promise<Array<EventDTO> | undefined> => {
                 return new Date(dateAny).toISOString();
             };
 
-            events.push({
+            projects.push({
                 id: doc.id,
                 name: data.name,
                 date: formatSafeDate(data.date), 
@@ -105,36 +100,36 @@ export const getAllEvents = async (): Promise<Array<EventDTO> | undefined> => {
             });
         });
 
-        return events;
+        return projects;
     } catch (error) {
-        console.error("Repository Error in getAllEvents:", error);
+        console.error("Repository Error in getAllProjects:", error);
         return []; 
     }
 };
 
 /**
- * Updates an event document with new data and sets a new 'updatedAt' timestamp.
+ * Updates an project document with new data and sets a new 'updatedAt' timestamp.
  * * @param id - The ID of the document to update.
- * @param event - The new field values.
+ * @param project - The new field values.
  */
-export const updateEvent = async (id: string, event: EventCreateRequest): Promise<void> => {
-    const docRef: DocumentReference = db.collection("Events").doc(id);
+export const updateProject = async (id: string, project: ProjectCreateRequest): Promise<void> => {
+    const docRef: DocumentReference = db.collection("projects").doc(id);
 
     await docRef.update({
-        name: event.name,
-        date: event.date, 
-        capacity: event.capacity,
+        name: project.name,
+        date: project.date, 
+        capacity: project.capacity,
         updatedAt: new Date(),
     });
     return;
 };
 
 /**
- * Deletes an event document permanently from the collection.
+ * Deletes an project document permanently from the collection.
  * * @param id - The ID of the document to delete.
  */
-export const deleteEvent = async (id: string): Promise<void> => {
-    const docRef: DocumentReference = db.collection("Events").doc(id);
+export const deleteProject = async (id: string): Promise<void> => {
+    const docRef: DocumentReference = db.collection("projects").doc(id);
 
     // Use the `delete()` method to remove the document from Firestore
     await docRef.delete();

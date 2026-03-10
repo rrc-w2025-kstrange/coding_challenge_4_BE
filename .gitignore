@@ -2,4 +2,8 @@ node_modules/
 dist/
 
 # Firebase service key
-servicekey.json
+fb_key
+
+# Logs
+logs/
+*.log
