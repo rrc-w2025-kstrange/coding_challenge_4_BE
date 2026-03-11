@@ -1,4 +1,4 @@
-import { eventSchemas } from "../src/api/v1/validation/eventsSchemas";
+import { eventSchemas } from "../src/api/v1/validation/Schemas";
 
 describe("Event Validation Schema", () => {
     

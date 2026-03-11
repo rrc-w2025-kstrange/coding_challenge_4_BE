@@ -5,7 +5,7 @@ import {
     getEventByIdService, 
     updateEventById, 
     deleteEventById 
-} from "../src/api/v1/services/eventService";
+} from "../src/api/v1/services/projectService";
 
 jest.mock("../src/api/v1/repositories/firestoreRepository");
 
