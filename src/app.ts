@@ -1,11 +1,13 @@
 import express, { Express } from "express";
-import adminRoutes from "./api/v1/routes/adminRoutes";
+import projectRoutes from "./api/v1/routes/projectRoutes";
 import {
     accessLogger,
     errorLogger,
     consoleLogger,
 } from "./api/v1/middleware/logger";
 import errorHandler from "./api/v1/middleware/errorHandler";
+
+import adminRoutes from "./api/v1/routes/adminRoutes";
 
 // Initialize Express application
 const app: Express = express();
@@ -22,9 +24,10 @@ if (process.env.NODE_ENV === "production") {
 
 app.use(express.json());
 
-
 // Route handler
-app.use("/api/v1/projects", adminRoutes);
+app.use("/api/v1/projects", projectRoutes);
+app.use("/api/v1/admin", adminRoutes);
+
 
 // Define a route
 app.get("/api/v1/health", (req, res) => {
